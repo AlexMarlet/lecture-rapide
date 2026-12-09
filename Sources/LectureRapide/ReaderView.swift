@@ -40,7 +40,7 @@ struct ReaderView: View {
     // MARK: Le mot
 
     private var wordDisplay: some View {
-        let parts = model.currentWord?.parts ?? ("", "", "")
+        let parts = model.currentWord?.parts ?? (before: "", pivot: "", after: "")
         let font = Font.system(size: fontSize, weight: .regular, design: .default)
         return VStack(spacing: fontSize * 0.25) {
             guideMark
