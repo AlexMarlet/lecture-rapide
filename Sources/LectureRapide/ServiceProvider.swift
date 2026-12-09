@@ -1,0 +1,23 @@
+import AppKit
+
+/// Reçoit le texte sélectionné quand l'utilisateur choisit « Lecture Rapide »
+/// dans le menu du clic droit (Services macOS), dans n'importe quelle application.
+/// Le nom de la méthode doit correspondre à NSMessage dans Info.plist.
+final class ServiceProvider: NSObject {
+    private let open: (String) -> Void
+
+    init(open: @escaping (String) -> Void) {
+        self.open = open
+    }
+
+    @objc func readSelection(_ pboard: NSPasteboard,
+                             userData: String?,
+                             error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        guard let text = pboard.string(forType: .string),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            error.pointee = "Aucun texte sélectionné." as NSString
+            return
+        }
+        open(text)
+    }
+}

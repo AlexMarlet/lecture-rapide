@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests
+        run: swift test
+
+      - name: Construire l'app (Intel + Apple Silicon)
+        run: UNIVERSAL=1 scripts/build-app.sh
+
+      - name: Archiver
+        run: ditto -c -k --keepParent "build/Lecture Rapide.app" build/Lecture-Rapide.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lecture-Rapide
+          path: build/Lecture-Rapide.zip
+
+      - name: Publier la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/Lecture-Rapide.zip
+          generate_release_notes: true
