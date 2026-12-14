@@ -103,10 +103,11 @@ struct ReaderView: View {
 
     private var cleaningLabel: String {
         guard model.isCleaned else { return "Texte brut" }
+        let source = model.fromPDF ? "Mise en page du PDF · " : ""
         let n = model.report.totalRemoved
         var label = n == 0 ? "Texte nettoyé" : "Nettoyé · \(n) élément\(n > 1 ? "s" : "") retiré\(n > 1 ? "s" : "")"
         if model.report.droppedReferenceSection { label += " · bibliographie ignorée" }
-        return label
+        return source + label
     }
 
     static func format(_ t: TimeInterval) -> String {

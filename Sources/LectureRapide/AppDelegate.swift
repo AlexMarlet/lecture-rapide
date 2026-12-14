@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Settings.registerDefaults()
 
         // 1. Service « Lecture Rapide » dans le clic droit de toutes les applications.
-        let provider = ServiceProvider { [weak self] text in self?.openReader(with: text) }
+        let provider = ServiceProvider { [weak self] text, fromPDF in self?.openReader(with: text, fromPDF: fromPDF) }
         NSApp.servicesProvider = provider
         NSUpdateDynamicServices()
         serviceProvider = provider
@@ -35,8 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Lecture
 
-    func openReader(with text: String) {
-        let controller = ReaderWindowController(text: text)
+    func openReader(with text: String, fromPDF: Bool = false) {
+        let controller = ReaderWindowController(text: text, fromPDF: fromPDF)
         controller.onClose = { [weak self, weak controller] in
             guard let self, let controller else { return }
             // Libère la fenêtre après sa fermeture (on sort d'abord de l'appel en cours).
@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.runModal()
             return
         }
-        openReader(with: text)
+        openReader(with: text, fromPDF: true)
     }
 
     // MARK: Barre de menus

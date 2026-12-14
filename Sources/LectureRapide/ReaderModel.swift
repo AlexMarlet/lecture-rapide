@@ -12,6 +12,8 @@ final class ReaderModel: ObservableObject {
     @Published private(set) var index = 0
     @Published private(set) var isPlaying = false
     @Published var showOverview = false
+    /// Le texte vient du PDF relu avec sa mise en page (et non du simple texte copié).
+    var fromPDF = false
     @Published private(set) var wpm: Int
 
     private var timer: Timer?

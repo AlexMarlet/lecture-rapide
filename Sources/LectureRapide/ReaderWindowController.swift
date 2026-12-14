@@ -9,8 +9,9 @@ final class ReaderWindowController: NSWindowController, NSWindowDelegate {
     private var keyMonitor: Any?
     var onClose: (() -> Void)?
 
-    init(text: String) {
+    init(text: String, fromPDF: Bool = false) {
         model = ReaderModel(text: text)
+        model.fromPDF = fromPDF
 
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 440),
                               styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],

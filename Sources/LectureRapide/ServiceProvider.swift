@@ -4,9 +4,9 @@ import AppKit
 /// dans le menu du clic droit (Services macOS), dans n'importe quelle application.
 /// Le nom de la méthode doit correspondre à NSMessage dans Info.plist.
 final class ServiceProvider: NSObject {
-    private let open: (String) -> Void
+    private let open: (String, Bool) -> Void
 
-    init(open: @escaping (String) -> Void) {
+    init(open: @escaping (String, Bool) -> Void) {
         self.open = open
     }
 
@@ -22,9 +22,9 @@ final class ServiceProvider: NSObject {
         if Settings.cleanText,
            let url = PDFSource.frontPreviewPDF(),
            let body = PDFSource.cleanSelection(text, in: url) {
-            open(body)
+            open(body, true)
         } else {
-            open(text)
+            open(text, false)
         }
     }
 }
