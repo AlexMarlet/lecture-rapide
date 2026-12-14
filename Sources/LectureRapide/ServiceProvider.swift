@@ -18,6 +18,13 @@ final class ServiceProvider: NSObject {
             error.pointee = "Aucun texte sélectionné." as NSString
             return
         }
-        open(text)
+        // Sélection faite dans un PDF ouvert dans Aperçu : on relit le PDF avec sa mise en page.
+        if Settings.cleanText,
+           let url = PDFSource.frontPreviewPDF(),
+           let body = PDFSource.cleanSelection(text, in: url) {
+            open(body)
+        } else {
+            open(text)
+        }
     }
 }

@@ -103,7 +103,7 @@ public struct TextCleaner {
 
     // MARK: - Normalisation
 
-    static func normalize(_ s: String) -> String {
+    public static func normalize(_ s: String) -> String {
         var t = s.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
             .replacingOccurrences(of: "\u{2028}", with: "\n")
@@ -180,13 +180,77 @@ public struct TextCleaner {
         }
         let repeated = Set(counts.filter { $0.value >= 2 }.map(\.key))
 
-        return lines.filter { line in
-            if line.isEmpty { return true } // conserve les séparations de paragraphes
-            if isPageNumber(line) { return false }
-            if line.count <= 200, furniturePatterns.contains(where: { matches($0, line) }) { return false }
-            if isHeaderCandidate(line), repeated.contains(signature(line)) { return false }
-            return true
+        var drop = [Bool](repeating: false, count: lines.count)
+        for (i, line) in lines.enumerated() where !line.isEmpty {
+            if isPageNumber(line)
+                || (line.count <= 200 && furniturePatterns.contains(where: { matches($0, line) }))
+                || (isHeaderCandidate(line) && repeated.contains(signature(line))) {
+                drop[i] = true
+            }
         }
+
+        // 2. Titre courant qui n'apparaît qu'une fois, collé à un numéro de page.
+        for (a, line) in lines.enumerated() where isPageNumber(line) {
+            for direction in [-1, 1] {
+                var j = a + direction
+                var reach = 0
+                while reach < 2, j >= 0, j < lines.count {
+                    if !drop[j] {
+                        guard looksLikeRunningHead(lines[j]) else { break }
+                        drop[j] = true
+                    }
+                    j += direction
+                    reach += 1
+                }
+            }
+        }
+
+        // 3. Notes de bas de page : bloc de lignes « 1 Texte… », « * Texte… » juste avant
+        //    un saut de page (numéro de page, pied de page ou en-tête retiré).
+        var i = 0
+        while i < lines.count {
+            guard drop[i], !lines[i].isEmpty else { i += 1; continue }
+            let breakStart = i
+            while i < lines.count, drop[i] || lines[i].isEmpty { i += 1 }
+            if let first = footnoteBlockStart(before: breakStart, lines: lines, drop: drop) {
+                for k in first..<breakStart { drop[k] = true }
+            }
+        }
+
+        return lines.enumerated().filter { !drop[$0.offset] || $0.element.isEmpty }.map(\.element)
+    }
+
+    static let footnoteStart = regex(#"^(?:[*†‡§¶]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d{1,3}(?=\s?\p{L}))\s?\S"#)
+
+    /// Remonte depuis un saut de page pour trouver le début d'un bloc de notes.
+    static func footnoteBlockStart(before end: Int, lines: [String], drop: [Bool]) -> Int? {
+        var k = end - 1
+        var steps = 0
+        var start: Int?
+        while k >= 0, steps < 15 {
+            let line = lines[k]
+            if line.isEmpty || drop[k] { k -= 1; continue }
+            if matches(footnoteStart, line) {
+                start = k
+            } else if let s = start {
+                if s - k > 4 { break }
+            } else if steps >= 8 {
+                break
+            }
+            k -= 1
+            steps += 1
+        }
+        return start
+    }
+
+    /// Ligne courte, sans ponctuation finale, qui ne continue pas une phrase : titre courant.
+    static func looksLikeRunningHead(_ line: String) -> Bool {
+        guard line.count >= 3, line.count <= 60,
+              line.rangeOfCharacter(from: .letters) != nil,
+              let first = line.first, !first.isLowercase,
+              let last = line.last, !".,;:!?-‐".contains(last)
+        else { return false }
+        return line.split(separator: " ").count <= 8
     }
 
     /// Une ligne peut être un en-tête courant si elle est courte et ne ressemble pas

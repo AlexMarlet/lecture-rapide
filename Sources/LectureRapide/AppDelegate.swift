@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Carbon.HIToolbox
+import UniformTypeIdentifiers
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
@@ -54,6 +55,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openReader(with: text)
     }
 
+    @objc func openPDFFile() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.allowsMultipleSelection = false
+        panel.message = "Choisis un PDF à lire (en-têtes, pieds de page et notes seront ignorés)"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let text = PDFSource.bodyText(of: url),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            let alert = NSAlert()
+            alert.messageText = "Impossible de lire ce PDF"
+            alert.informativeText = "Il ne contient peut-être pas de texte (PDF scanné sans reconnaissance de caractères)."
+            alert.runModal()
+            return
+        }
+        openReader(with: text)
+    }
+
     // MARK: Barre de menus
 
     private func setUpStatusItem() {
@@ -70,6 +89,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         read.keyEquivalentModifierMask = [.command, .option]
         read.target = self
         menu.addItem(read)
+
+        let openPDF = NSMenuItem(title: "Ouvrir un PDF…", action: #selector(openPDFFile), keyEquivalent: "o")
+        openPDF.target = self
+        menu.addItem(openPDF)
 
         let settings = NSMenuItem(title: "Réglages…", action: #selector(showSettings), keyEquivalent: ",")
         settings.target = self
