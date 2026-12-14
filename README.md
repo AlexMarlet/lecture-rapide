@@ -17,6 +17,7 @@ Pensé pour les **articles scientifiques en PDF** : avant la lecture, le texte e
 - appels de note (exposants `¹²`, chiffres collés après un mot ou un point) ;
 - lignes d'éditeur : DOI, copyright, « Downloaded from… », dates de réception, e-mails d'auteurs ;
 - la bibliographie en fin d'article ;
+- les **notes de bas de page** et les appels de note en exposant ;
 - les mots coupés en fin de ligne (`recher-` / `che` → `recherche`) et les lignes cassées par la mise en page.
 
 Gratuit, libre (licence MIT), 100 % local : aucun texte ne quitte ton ordinateur.
@@ -37,7 +38,16 @@ Gratuit, libre (licence MIT), 100 % local : aucun texte ne quitte ton ordinateur
 Réglages (icône du lièvre dans la barre de menus) : couleur de la lettre centrale, taille du texte, vitesse,
 thème clair ou sombre, démarrage automatique, nettoyage activé ou non. Ils sont mémorisés.
 
-Raccourci global : copie un texte puis **⌥⌘L**.
+Raccourci global : copie un texte puis **⌥⌘L**. Menu du lièvre › **Ouvrir un PDF…** pour lire un article entier.
+
+### PDF ouverts dans Aperçu
+
+Quand la sélection vient d'un PDF ouvert dans **Aperçu**, Lecture Rapide relit le PDF lui-même pour profiter
+de sa mise en page : les en-têtes et pieds de page (haut et bas de page) et les notes de bas de page
+(petite police sous le texte) sont reconnus par leur position et leur taille, et ne sont pas lus.
+La première fois, macOS demande l'autorisation que Lecture Rapide « contrôle Aperçu » : clique **OK**.
+(Si tu refuses, l'app nettoie quand même le texte copié, mais moins finement.
+Tu peux changer d'avis dans Réglages Système › Confidentialité et sécurité › Automatisation.)
 
 ## Installation
 
