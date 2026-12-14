@@ -160,8 +160,17 @@ public struct TextCleaner {
         regex(#"^\*?\s*(?:corresponding author|e-?mail\s*:).{0,200}$"#, options: [.caseInsensitive]),
     ]
 
+    /// « 4 FINANCIAL WELL-BEING: THE GOAL… » ou « JOURNAL OF X   12 » : numéro de page + titre courant.
+    static let numberedRunningHead = regex(
+        #"^(?:\d{1,4}\s+[\p{Lu}\d\s:;,.'’&/()\-–—]{6,120}|[\p{Lu}\d\s:;,.'’&/()\-–—]{6,120}\s+\d{1,4})$"#
+    )
+
     static func isPageNumber(_ line: String) -> Bool {
-        matches(pageNumberLine, line) || (line.count <= 6 && matches(romanPageLine, line))
+        if matches(pageNumberLine, line) || (line.count <= 6 && matches(romanPageLine, line)) { return true }
+        // Le titre en majuscules doit contenir au moins quelques lettres.
+        return line.count <= 130
+            && line.unicodeScalars.filter({ CharacterSet.uppercaseLetters.contains($0) }).count >= 6
+            && matches(numberedRunningHead, line)
     }
 
     /// Forme « signature » d'une ligne : chiffres remplacés, casse et espaces normalisés.
@@ -227,13 +236,13 @@ public struct TextCleaner {
         var k = end - 1
         var steps = 0
         var start: Int?
-        while k >= 0, steps < 15 {
+        while k >= 0, steps < 30 {
             let line = lines[k]
             if line.isEmpty || drop[k] { k -= 1; continue }
             if matches(footnoteStart, line) {
                 start = k
             } else if let s = start {
-                if s - k > 4 { break }
+                if s - k > 10 { break }
             } else if steps >= 8 {
                 break
             }

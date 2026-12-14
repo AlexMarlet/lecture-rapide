@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: PDF réel pour les tests (rapport public du CFPB)
+        run: curl -fsSL -o Tests/LectureRapideCoreTests/Fixtures/cfpb.pdf https://files.consumerfinance.gov/f/201501_cfpb_report_financial-well-being.pdf || true
+
       - name: Tests
         run: swift test
 

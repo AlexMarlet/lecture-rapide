@@ -18,7 +18,8 @@ let package = Package(
         ),
         .testTarget(
             name: "LectureRapideCoreTests",
-            dependencies: ["LectureRapideCore"]
+            dependencies: ["LectureRapideCore"],
+            exclude: ["Fixtures"]
         ),
     ]
 )
